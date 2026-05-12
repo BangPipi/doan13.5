@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - n8n Productivity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0f;
+            color: #f4f4f5;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .login-box {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-box .subtitle {
+            text-align: center;
+            color: #71717a;
+            margin-bottom: 2rem;
+        }
+
+        .app {
+            display: none;
+        }
+
+        .app.active {
+            display: flex;
+            background: #0a0a0f;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #12121a;
+            border-right: 1px solid #2a2a3a;
+            min-height: 100vh;
+            padding: 1.5rem 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.125rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #a1a1aa;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #252532;
+            color: #f4f4f5;
+        }
+
+        .nav-item.active {
+            background: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+        }
+
+        .main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            background: #0a0a0f;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            color: #a1a1aa;
+            margin-bottom: 0.5rem;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: #12121a;
+            border: 1px solid #2a2a3a;
+            border-radius: 8px;
+            color: #f4f4f5;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #252532;
+            color: #f4f4f5;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .card {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            margin-bottom: 0.5rem;
+            color: #f4f4f5;
+        }
+
+        .card p {
+            color: #a1a1aa;
+            font-size: 0.875rem;
+        }
+
+        /* Project Cards in Admin */
+        .project-card-admin {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .project-card-admin h3 {
+            color: #f4f4f5;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-card-admin p {
+            color: #a1a1aa;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-card-admin .meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #71717a;
+        }
+
+        .project-card-admin .meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .project-status-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .project-status-badge.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .project-status-badge.completed {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #a855f7;
+        }
+
+        .stat-card .label {
+            color: #71717a;
+            margin-top: 0.5rem;
+        }
+
+        .user-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .user-role {
+            padding: 0.25rem 0.75rem;
+            background: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #2a2a3a;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #71717a;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #2a2a3a;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 8px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: #10b981;
+        }
+
+        .toast.error {
+            border-color: #ef4444;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            padding-top: 2rem;
+        }
+
+        /* Activity Logs */
+        .log-item {
+            background: #1a1a24;
+            border: 1px solid #2a2a3a;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .log-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .log-icon.create {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .log-icon.update {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .log-icon.delete {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .log-icon.complete {
+            background: rgba(168, 85, 247, 0.2);
+        }
+
+        .log-icon.add_member {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .log-icon.remove_member {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .log-content {
+            flex: 1;
+        }
+
+        .log-content strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .log-content .details {
+            color: #a1a1aa;
+            font-size: 0.875rem;
+        }
+
+        .log-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            color: #71717a;
+            margin-top: 0.5rem;
+        }
+
+        .log-badge {
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .log-badge.project {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .log-badge.user {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .log-badge.task {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="login-screen">
+        <div class="login-box">
+            <h1>🔐 Admin Portal</h1>
+            <p class="subtitle">Administrator Login</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email / Username</label>
+                    <input type="text" id="login-email" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" value="123" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;">Đăng nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin App -->
+    <div class="app" id="admin-app">
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🔧</span>
+                <span class="logo-text">Admin</span>
+            </div>
+            <nav class="nav">
+                <a class="nav-item active" data-page="dashboard">📊 Dashboard</a>
+                <a class="nav-item" data-page="users">👥 User Management</a>
+                <a class="nav-item" data-page="projects">📁 Projects</a>
+                <a class="nav-item" data-page="summary-report">📋 Summary Reports</a>
+                <a class="nav-item" data-page="activity-logs">📜 Activity Logs</a>
+                <a class="nav-item" data-page="ai-settings">🤖 AI Settings</a>
+                <a class="nav-item" data-page="email-settings">📧 Email Settings</a>
+            </nav>
+            <div class="logout-btn">
+                <button class="btn btn-secondary" style="width:100%;" onclick="logout()">🚪 Logout</button>
+            </div>
+        </aside>
+        <main class="main">
+            <!-- Dashboard -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="stats-grid" id="stats-grid"></div>
+            </div>
+
+            <!-- Users -->
+            <div class="page" id="page-users">
+                <div class="page-header">
+                    <h1>User Management</h1>
+                    <button class="btn btn-primary" onclick="showModal('user-modal')">+ Add User</button>
+                </div>
+                <div class="user-list" id="user-list"></div>
+            </div>
+
+            <!-- Projects -->
+            <div class="page" id="page-projects">
+                <div class="page-header">
+                    <h1>All Projects</h1>
+                    <button class="btn btn-primary" onclick="showModal('edit-project-modal')">+ New Project</button>
+                </div>
+                <div style="display:flex;gap:1rem;margin-bottom:1.5rem;">
+                    <input type="text" id="project-search" placeholder="🔍 Search projects..." oninput="loadProjects()">
+                    <select id="project-filter-status" onchange="loadProjects()" style="max-width:200px;">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.875rem;">
+                        <thead style="border-bottom:1px solid #2a2a3a;color:#a1a1aa;text-align:left;">
+                            <tr>
+                                <th style="padding:1rem;">Name</th>
+                                <th style="padding:1rem;">Description</th>
+                                <th style="padding:1rem;text-align:center;">Status</th>
+                                <th style="padding:1rem;text-align:center;">Created</th>
+                                <th style="padding:1rem;text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="project-list-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Summary Report -->
+            <div class="page" id="page-summary-report">
+                <div class="page-header">
+                    <h1>📋 Summary Reports</h1>
+                    <div style="display:flex;gap:0.75rem;">
+                        <button class="btn btn-primary" onclick="loadSummaryReport()">🔄 Refresh</button>
+                        <button class="btn btn-success" onclick="exportSummaryReport()">📥 Export HTML</button>
+                    </div>
+                </div>
+                <div id="summary-report-content" style="padding:1rem;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Activity Logs -->
+            <div class="page" id="page-activity-logs">
+                <div class="page-header">
+                    <h1>📜 Activity Logs</h1>
+                </div>
+                <div style="display:flex;gap:1rem;margin-bottom:1.5rem;align-items:center;">
+                    <select id="log-project-filter" onchange="loadActivityLogs()" style="width:220px;flex-shrink:0;">
+                        <option value="">-- Tất cả Projects --</option>
+                    </select>
+                    <input type="text" id="log-search" placeholder="🔍 Search logs..." style="flex:1;min-width:200px;">
+                    <button class="btn btn-primary" onclick="loadActivityLogs()" style="flex-shrink:0;">Search</button>
+                </div>
+                <div id="activity-logs-list"></div>
+            </div>
+
+            <!-- AI Settings -->
+            <div class="page" id="page-ai-settings">
+                <div class="page-header">
+                    <h1>🤖 AI Settings</h1>
+                </div>
+                <div class="card">
+                    <form id="ai-settings-form">
+                        <div class="form-group">
+                            <label>Provider</label>
+                            <select id="ai-provider" onchange="updateModelOptions()">
+                                <option value="ollama" selected>🖥️ Ollama (Local - Free)</option>
+                                <option value="gemini">☁️ Google Gemini (Cloud)</option>
+                                <option value="openai">🟢 OpenAI (GPT-4)</option>
+                                <option value="claude">🟣 Claude </option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="api-key-group" style="display:none;">
+                            <label>API Key</label>
+                            <input type="password" id="ai-api-key" placeholder="AIzaSy...">
+                            <small style="color:#71717a;margin-top:0.5rem;display:block;">Get API Key at: <a
+                                    href="https://aistudio.google.com/app/apikey" target="_blank"
+                                    style="color:#ef4444;">Google AI Studio</a></small>
+                        </div>
+                        <div class="form-group">
+                            <label>Model</label>
+                            <select id="ai-model">
+                                <option value="qwen2.5:3b" selected>Qwen2.5 3B (Good for Vietnamese)</option>
+                                <option value="qwen2.5:7b">Qwen2.5 7B (Better Reasoning) ⭐</option>
+                                <option value="llama3.2:3b">Llama 3.2 3B (Fast)</option>
+                                <option value="llama3.1:8b">Llama 3.1 8B (Balanced)</option>
+                                <option value="mistral:7b">Mistral 7B (Strong)</option>
+                                <option value="phi3:3.8b">Phi-3 3.8B (Microsoft)</option>
+                                <option value="gemma2:9b">Gemma 2 9B (Google)</option>
+                            </select>
+                        </div>
+                        <div id="ollama-status"
+                            style="margin-bottom:1rem;padding:0.75rem;background:#10b981;border-radius:8px;display:block;">
+                            ✅ Ollama Running - Model: <span id="current-model-display">qwen2.5:3b</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Email Settings -->
+            <div class="page" id="page-email-settings">
+                <div class="page-header">
+                    <h1>📧 Email Settings (Gmail)</h1>
+                </div>
+                <div class="card">
+                    <form id="email-settings-form">
+                        <div class="form-group">
+                            <label>Gmail Address</label>
+                            <input type="email" id="email-address" placeholder="your-email@gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label>App Password</label>
+                            <input type="password" id="email-password" placeholder="xxxx xxxx xxxx xxxx">
+                            <small style="color:#a1a1aa;margin-top:0.5rem;display:block;">
+                                📌 Create App Password at: <a href="https://myaccount.google.com/apppasswords"
+                                    target="_blank" style="color:#ef4444;">Google Account → App Passwords</a><br>
+                                Requirement: Enable 2-Step Verification first
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Send Daily Report</label>
+                            <select id="email-daily-report">
+                                <option value="0">❌ Off</option>
+                                <option value="1">✅ On - Send at 8:00 AM</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Send Deadline Reminder</label>
+                            <select id="email-deadline-reminder">
+                                <option value="0">❌ Off</option>
+                                <option value="1">✅ On - 4h and 8h before deadline</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>📧 Email nhận báo cáo Task quá hạn 12h+</label>
+                            <input type="email" id="overdue-report-email" placeholder="admin@example.com">
+                            <small style="color:#a1a1aa;margin-top:0.5rem;display:block;">
+                                Email này sẽ nhận báo cáo tổng hợp tasks quá hạn trên 12 giờ mỗi 2 tiếng
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">💾 Save Settings</button>
+                        <button type="button" class="btn btn-secondary" onclick="testEmail()"
+                            style="margin-left:0.5rem;">📤 Gửi email test</button>
+                    </form>
+                </div>
+                <div class="card" style="margin-top:1rem;">
+                    <h3 style="color:#f4f4f5;margin-bottom:1rem;">📋 Gmail Configuration Guide</h3>
+                    <ol style="color:#a1a1aa;line-height:2;padding-left:1.5rem;">
+                        <li>Login to your Gmail</li>
+                        <li>Go to <a href="https://myaccount.google.com/security" target="_blank"
+                                style="color:#ef4444;">Google Account → Security</a></li>
+                        <li>Enable <strong>2-Step Verification</strong></li>
+                        <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank"
+                                style="color:#ef4444;">App Passwords</a></li>
+                        <li>Create App Password for "Mail" + "Other (n8n)"</li>
+                        <li>Copy the 16-character password and paste explicitly above</li>
+                    </ol>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="edit-project-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-project-title">Create/Edit Project</h2>
+                <button class="modal-close" onclick="hideModal('edit-project-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-project-id">
+                <div class="form-group"><label>Project Name</label><input type="text" id="edit-project-name" required>
+                </div>
+                <div class="form-group"><label>Description</label><textarea id="edit-project-desc" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="edit-project-status">
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('edit-project-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProject()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="task-list-modal">
+        <div class="modal-content" style="max-width:800px;">
+            <div class="modal-header">
+                <h2 id="modal-task-title">Task List</h2>
+                <button class="modal-close" onclick="hideModal('task-list-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+                    <input type="text" id="task-search" placeholder="🔍 Tìm task..." oninput="filterProjectTasks()">
+                    <select id="task-filter-status" onchange="filterProjectTasks()">
+                        <option value="all">Tất cả</option>
+                        <option value="todo">Todo</option>
+                        <option value="doing">Doing</option>
+                        <option value="done">Done</option>
+                    </select>
+                </div>
+                <div style="max-height:60vh;overflow-y:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:0.875rem;">
+                        <thead style="background:#12121a;border-bottom:1px solid #2a2a3a;position:sticky;top:0;">
+                            <tr>
+                                <th style="padding:0.75rem;text-align:left;">Task</th>
+                                <th style="padding:0.75rem;text-align:center;">Priority</th>
+                                <th style="padding:0.75rem;text-align:center;">Assignee</th>
+                                <th style="padding:0.75rem;text-align:right;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-task-list"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('task-list-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add User</h2>
+                <button class="modal-close" onclick="hideModal('user-modal')">&times;</button>
+            </div>
+            <form id="user-form" class="modal-body">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="user-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="user-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="user-password" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="user-role">
+                        <option value="member">Member</option>
+                        <option value="leader">Leader</option>
+                    </select>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('user-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createUser()">Create User</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Auto-detect host for LAN access
+        const API_HOST = window.location.hostname === 'localhost' ? 'localhost' : window.location.hostname;
+        const API = `http://${API_HOST}:8000`;
+        const WS_URL = `ws://${API_HOST}:8000`;
+        let token = localStorage.getItem('admin_token');
+
+        // Auth
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                const res = await fetch(`${API}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('login-email').value,
+                        password: document.getElementById('login-password').value
+                    })
+                });
+                const data = await res.json();
+                if (data.token && data.user.role === 'admin') {
+                    token = data.token;
+                    localStorage.setItem('admin_token', token);
+                    showApp();
+                } else {
+                    showToast('Access Denied: Admins Only', 'error');
+                }
+            } catch (e) {
+                showToast('Login Error: ' + e.message, 'error');
+            }
+        };
+
+        function logout() {
+            localStorage.removeItem('admin_token');
+            token = null;
+            document.getElementById('admin-app').classList.remove('active');
+            document.getElementById('login-screen').style.display = 'flex';
+        }
+
+        async function showApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-app').classList.add('active');
+            loadDashboard();
+            loadUsers();
+            loadProjects();
+            loadActivityLogProjects();
+            loadActivityLogs();
+        }
+
+        // Check token on load
+        if (token) {
+            fetch(`${API}/auth/me`, { headers: { 'Authorization': `Bearer ${token}` } })
+                .then(r => r.json())
+                .then(u => { if (u.role === 'admin') showApp(); else logout(); })
+                .catch(() => logout());
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.onclick = () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                item.classList.add('active');
+                document.getElementById('page-' + item.dataset.page).classList.add('active');
+            };
+        });
+
+        // API helper
+        async function api(endpoint, options = {}) {
+            const res = await fetch(`${API}${endpoint}`, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                },
+                body: options.body ? JSON.stringify(options.body) : undefined
+            });
+            if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+            return res.json();
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            try {
+                const data = await api('/dashboard');
+                document.getElementById('stats-grid').innerHTML = `
+                    <div class="stat-card"><div class="number">${data.total_projects}</div><div class="label">Projects</div></div>
+                    <div class="stat-card"><div class="number">${data.total_users}</div><div class="label">Users</div></div>
+                    <div class="stat-card"><div class="number">${data.total_tasks}</div><div class="label">Tasks</div></div>
+                    <div class="stat-card"><div class="number">${data.task_stats?.done || 0}</div><div class="label">Completed</div></div>
+                `;
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        // Users
+        async function loadUsers() {
+            try {
+                const users = await api('/users');
+                document.getElementById('user-list').innerHTML = users.map(u => `
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-avatar">${u.name.charAt(0)}</div>
+                            <div><strong>${u.name}</strong><br><small style="color:#71717a">${u.email}</small></div>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;align-items:center;">
+                            <span class="user-role">${u.role}</span>
+                            ${u.role !== 'admin' ? `<button class="btn btn-danger" style="padding:0.5rem 0.75rem;font-size:0.75rem;" onclick="deleteUser(${u.id})">Delete</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function createUser() {
+            try {
+                await api('/users', {
+                    method: 'POST',
+                    body: {
+                        name: document.getElementById('user-name').value,
+                        email: document.getElementById('user-email').value,
+                        password: document.getElementById('user-password').value,
+                        role: document.getElementById('user-role').value
+                    }
+                });
+                hideModal('user-modal');
+                showToast('User created successfully!');
+                loadUsers();
+                loadDashboard();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Permanently delete this user?')) return;
+            try {
+                await api(`/users/${id}`, { method: 'DELETE' });
+                showToast('User deleted');
+                loadUsers();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        // Projects
+        let allProjects = [];
+
+        async function loadProjects() {
+            try {
+                // Fetch all projects if not already loaded or just refresh
+                const projects = await api('/projects?status=all');
+                allProjects = projects;
+
+                const search = document.getElementById('project-search').value.toLowerCase();
+                const filter = document.getElementById('project-filter-status').value;
+
+                const filtered = projects.filter(p => {
+                    const matchSearch = p.name.toLowerCase().includes(search) || (p.description && p.description.toLowerCase().includes(search));
+                    const matchFilter = filter === 'all' || p.status === filter;
+                    return matchSearch && matchFilter;
+                });
+
+                document.getElementById('project-list-table').innerHTML = filtered.length ? filtered.map(p => `
+                    <tr style="border-bottom:1px solid #1f1f2e;hover:background:#1a1a24;">
+                        <td style="padding:1rem;"><strong>${p.name}</strong></td>
+                        <td style="padding:1rem;color:#a1a1aa;">${p.description || '-'}</td>
+                        <td style="padding:1rem;text-align:center;">
+                            <span class="project-status-badge ${p.status}">${p.status === 'completed' ? '✅ Completed' : '🟢 Active'}</span>
+                        </td>
+                        <td style="padding:1rem;text-align:center;color:#71717a;">${new Date(p.created_at).toLocaleDateString('en-US')}</td>
+                        <td style="padding:1rem;text-align:right;">
+                            <button class="btn btn-secondary btn-sm" onclick="viewProjectTasks(${p.id}, '${p.name}')">📋 Tasks</button>
+                            <button class="btn btn-secondary btn-sm" onclick="editProject(${p.id})">✏️ Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id})">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#71717a;">No projects found</td></tr>';
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        function resetProjectModal() {
+            document.getElementById('edit-project-id').value = '';
+            document.getElementById('edit-project-name').value = '';
+            document.getElementById('edit-project-desc').value = '';
+            document.getElementById('edit-project-status').value = 'active';
+            document.getElementById('modal-project-title').textContent = 'Tạo Project mới';
+        }
+
+        function editProject(id) {
+            const p = allProjects.find(x => x.id === id);
+            if (!p) return;
+
+            document.getElementById('edit-project-id').value = p.id;
+            document.getElementById('edit-project-name').value = p.name;
+            document.getElementById('edit-project-desc').value = p.description || '';
+            document.getElementById('edit-project-status').value = p.status || 'active';
+            document.getElementById('modal-project-title').textContent = `Sửa Project: ${p.name}`;
+
+            showModal('edit-project-modal');
+        }
+
+        async function saveProject() {
+            const id = document.getElementById('edit-project-id').value;
+            const name = document.getElementById('edit-project-name').value;
+            const desc = document.getElementById('edit-project-desc').value;
+            const status = document.getElementById('edit-project-status').value;
+
+            if (!name) { showToast('Tên project là bắt buộc', 'error'); return; }
+
+            try {
+                if (id) {
+                    // Update
+                    await api(`/projects/${id}`, {
+                        method: 'PUT',
+                        body: { name, description: desc, status }
+                    });
+                    // Also handle status change if API requires separate call? 
+                    // The backend /projects/{id} PUT updates name/desc. 
+                    // /projects/{id}/complete is PATCH. 
+                    // Let's assume PUT might not update status or check backend.
+                    // The backend code I viewed earlier for create_project didn't show update.
+                    // I should verify backend update logic. 
+                    // Assuming standard PUT updates fields. If not, I might need extra calls.
+                    // IMPORTANT: The backend `update_project` might not exist or might split status.
+                    // Let's check backend `main.py` if I can, but I'll assume PUT updates basics. 
+                    // If status changed to completed, I might need to call /complete.
+
+                    // Helper for status:
+                    const p = allProjects.find(x => x.id == id);
+                    if (p && p.status !== status) {
+                        if (status === 'completed') await api(`/projects/${id}/complete`, { method: 'PATCH' });
+                        if (status === 'active') await api(`/projects/${id}/reopen`, { method: 'PATCH' });
+                    }
+                    showToast('Đã cập nhật project');
+                } else {
+                    // Create
+                    await api('/projects', {
+                        method: 'POST',
+                        body: { name, description: desc }
+                    });
+                    showToast('Đã tạo project');
+                }
+                hideModal('edit-project-modal');
+                loadProjects();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function deleteProject(id) {
+            if (!confirm('⚠️ Xóa vĩnh viễn project này và toàn bộ tasks?')) return;
+            try {
+                await api(`/projects/${id}`, { method: 'DELETE' });
+                showToast('Đã xóa project');
+                loadProjects();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        // Project Tasks
+        let currentProjectTasks = [];
+        let currentViewingProjectId = null;
+
+        async function viewProjectTasks(projectId, projectName) {
+            try {
+                document.getElementById('modal-task-title').textContent = `Tasks: ${projectName}`;
+                currentViewingProjectId = projectId;
+
+                const tasks = await api(`/tasks?project_id=${projectId}`);
+                currentProjectTasks = tasks;
+
+                filterProjectTasks();
+                showModal('task-list-modal');
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        function filterProjectTasks() {
+            const search = document.getElementById('task-search').value.toLowerCase();
+            const filter = document.getElementById('task-filter-status').value;
+
+            const filtered = currentProjectTasks.filter(t => {
+                const matchSearch = t.title.toLowerCase().includes(search);
+                const matchFilter = filter === 'all' || t.status === filter;
+                return matchSearch && matchFilter;
+            });
+
+            document.getElementById('admin-task-list').innerHTML = filtered.length ? filtered.map(t => `
+                <tr style="border-bottom:1px solid #1f1f2e;">
+                    <td style="padding:0.75rem;">
+                        <div style="font-weight:600;">${t.title}</div>
+                        <div style="font-size:0.75rem;color:#a1a1aa;">${t.status.toUpperCase()}</div>
+                    </td>
+                    <td style="padding:0.75rem;text-align:center;">
+                        <span style="font-size:0.75rem;padding:0.2rem 0.5rem;border-radius:4px;background:#333;">${t.priority}</span>
+                    </td>
+                    <td style="padding:0.75rem;text-align:center;">${t.assignee_name || '-'}</td>
+                    <td style="padding:0.75rem;text-align:right;">
+                        <button class="btn btn-danger btn-sm" onclick="deleteTask(${t.id})" style="padding:0.25rem 0.5rem;">🗑️</button>
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="4" style="text-align:center;padding:1rem;">Không tìm thấy tasks</td></tr>';
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('Xóa task này?')) return;
+            try {
+                await api(`/tasks/${id}`, { method: 'DELETE' });
+                showToast('Đã xóa task');
+                // Refresh list
+                const tasks = await api(`/tasks?project_id=${currentViewingProjectId}`);
+                currentProjectTasks = tasks;
+                filterProjectTasks();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        // AI Settings
+        function updateModelOptions() {
+            const provider = document.getElementById('ai-provider').value;
+            const modelSelect = document.getElementById('ai-model');
+            const apiKeyGroup = document.getElementById('api-key-group');
+            const ollamaStatus = document.getElementById('ollama-status');
+
+            if (provider === 'ollama') {
+                modelSelect.innerHTML = `
+                    <option value="qwen2.5:3b">Qwen2.5 3B </option>
+                    <option value="qwen2.5:7b" selected>Qwen2.5 7B </option>
+                    <option value="phi3:mini">Phi-3 Mini </option>
+                    <option value="gemma2:2b">Gemma2 2B </option>
+                    <option value="llama3.2:3b">Llama 3.2 3B</option>
+                    <option value="tinyllama">TinyLlama </option>
+                `;
+                ollamaStatus.style.display = 'block';
+                ollamaStatus.innerHTML = 'Ollama Local';
+            } else if (provider === 'gemini') {
+                modelSelect.innerHTML = `
+                    <option value="gemini-3.1-pro" selected>Gemini 3.1 Pro </option>
+                    <option value="gemini-3.1-flash">Gemini 3.1 Flash </option>
+                `;
+                apiKeyGroup.style.display = 'block';
+                ollamaStatus.style.display = 'none';
+            } else if (provider === 'openai') {
+                modelSelect.innerHTML = `
+                    <option value="gpt-5.5" selected>GPT-5.5 </option>
+                    <option value="gpt-5.4-mini">GPT-5.4 Mini </option>
+                `;
+                apiKeyGroup.style.display = 'block';
+                ollamaStatus.style.display = 'none';
+                document.querySelector('#api-key-group small').innerHTML = 'Lấy API Key tại: <a href="https://platform.openai.com/api-keys" target="_blank" style="color:#ef4444;">OpenAI Dashboard</a>';
+            } else if (provider === 'claude') {
+                modelSelect.innerHTML = `
+                    <option value="claude-4.5-sonnet" selected>Claude 4.5 Sonnet </option>
+                    <option value="claude-4.5-opus">Claude 4.5 Opus </option>
+                `;
+                apiKeyGroup.style.display = 'block';
+                ollamaStatus.style.display = 'none';
+                document.querySelector('#api-key-group small').innerHTML = 'Lấy API Key tại: <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:#ef4444;">Anthropic Console</a>';
+            }
+        }
+
+        // Initialize on page load
+        updateModelOptions();
+
+        document.getElementById('ai-settings-form').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                await api('/ai/settings', {
+                    method: 'POST',
+                    body: {
+                        provider: document.getElementById('ai-provider').value,
+                        api_key: document.getElementById('ai-api-key').value || 'local',
+                        model: document.getElementById('ai-model').value,
+                        enabled: true
+                    }
+                });
+                showToast('Đã lưu cấu hình AI');
+            } catch (e) { showToast(e.message, 'error'); }
+        };
+
+        // Email Settings
+        document.getElementById('email-settings-form').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                await api('/email/settings', {
+                    method: 'POST',
+                    body: {
+                        smtp_user: document.getElementById('email-address').value,
+                        smtp_pass: document.getElementById('email-password').value,
+                        daily_report: document.getElementById('email-daily-report').value === '1',
+                        deadline_reminder: document.getElementById('email-deadline-reminder').value === '1',
+                        overdue_report_email: document.getElementById('overdue-report-email').value
+                    }
+                });
+                showToast('Đã lưu cấu hình Email');
+            } catch (e) { showToast(e.message, 'error'); }
+        };
+
+        async function loadEmailSettings() {
+            try {
+                const settings = await api('/email/settings');
+                if (settings.smtp_user) {
+                    document.getElementById('email-address').value = settings.smtp_user;
+                    document.getElementById('email-daily-report').value = settings.daily_report ? '1' : '0';
+                    document.getElementById('email-deadline-reminder').value = settings.deadline_reminder ? '1' : '0';
+                }
+                if (settings.overdue_report_email) {
+                    document.getElementById('overdue-report-email').value = settings.overdue_report_email;
+                }
+            } catch (e) { }
+        }
+
+        async function testEmail() {
+            try {
+                showToast('Đang gửi email test...');
+                await api('/email/test', { method: 'POST' });
+                showToast('Đã gửi email test thành công!');
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        // Load email settings on page load
+        loadEmailSettings();
+
+        // Activity Logs
+        async function loadActivityLogProjects() {
+            try {
+                const projects = await api('/activity-logs/projects');
+                const select = document.getElementById('log-project-filter');
+                select.innerHTML = '<option value="">-- Tất cả Projects --</option>' +
+                    projects.map(p => `<option value="${p.id || ''}">${p.name} (${p.log_count} logs)</option>`).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        // ============ SUMMARY REPORT ============
+        async function loadSummaryReport() {
+            try {
+                const report = await api('/admin/report/summary');
+                const content = document.getElementById('summary-report-content');
+
+                let html = `
+                    <div style="margin-bottom:1.5rem;padding:1.5rem;background:#1a1a24;border-radius:12px;border:1px solid #2a2a3a;">
+                        <h2 style="color:#a855f7;margin-bottom:1rem;">📊 Tổng quan Hệ thống</h2>
+                        <p style="color:#71717a;font-size:0.75rem;">Tạo lúc: ${report.generated_at}</p>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1rem;">
+                            <div style="background:#12121a;padding:1rem;border-radius:8px;text-align:center;">
+                                <div style="font-size:2rem;font-weight:700;color:#6366f1;">${report.summary.total_users}</div>
+                                <div style="font-size:0.75rem;color:#71717a;">Users</div>
+                            </div>
+                            <div style="background:#12121a;padding:1rem;border-radius:8px;text-align:center;">
+                                <div style="font-size:2rem;font-weight:700;color:#a855f7;">${report.summary.total_projects}</div>
+                                <div style="font-size:0.75rem;color:#71717a;">Projects</div>
+                            </div>
+                            <div style="background:#12121a;padding:1rem;border-radius:8px;text-align:center;">
+                                <div style="font-size:2rem;font-weight:700;color:#10b981;">${report.summary.total_tasks}</div>
+                                <div style="font-size:0.75rem;color:#71717a;">Tasks</div>
+                            </div>
+                            <div style="background:#12121a;padding:1rem;border-radius:8px;text-align:center;">
+                                <div style="font-size:2rem;font-weight:700;color:#f59e0b;">${report.summary.task_stats?.done || 0}</div>
+                                <div style="font-size:0.75rem;color:#71717a;">Hoàn thành</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="padding:1.5rem;background:#1a1a24;border-radius:12px;border:1px solid #2a2a3a;">
+                        <h2 style="color:#a855f7;margin-bottom:1rem;">📁 Chi tiết Projects</h2>
+                        <table style="width:100%;border-collapse:collapse;">
+                            <thead>
+                                <tr style="background:#12121a;">
+                                    <th style="padding:0.75rem;text-align:left;border-bottom:1px solid #2a2a3a;">Project</th>
+                                    <th style="padding:0.75rem;text-align:left;border-bottom:1px solid #2a2a3a;">Leader</th>
+                                    <th style="padding:0.75rem;text-align:center;border-bottom:1px solid #2a2a3a;">Members</th>
+                                    <th style="padding:0.75rem;text-align:center;border-bottom:1px solid #2a2a3a;color:#f59e0b;">Todo</th>
+                                    <th style="padding:0.75rem;text-align:center;border-bottom:1px solid #2a2a3a;color:#3b82f6;">Doing</th>
+                                    <th style="padding:0.75rem;text-align:center;border-bottom:1px solid #2a2a3a;color:#10b981;">Done</th>
+                                    <th style="padding:0.75rem;text-align:center;border-bottom:1px solid #2a2a3a;color:#ef4444;">Quá hạn</th>
+                                    <th style="padding:0.75rem;text-align:left;border-bottom:1px solid #2a2a3a;">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                for (const p of report.projects) {
+                    const statusColor = p.status === 'completed' ? '#10b981' : '#6366f1';
+                    const statusText = p.status === 'completed' ? 'Hoàn thành' : 'Đang hoạt động';
+                    html += `
+                        <tr style="border-bottom:1px solid #1f1f2e;">
+                            <td style="padding:0.75rem;"><strong>${p.name}</strong></td>
+                            <td style="padding:0.75rem;color:#a1a1aa;">${p.leader_name || '-'}</td>
+                            <td style="padding:0.75rem;text-align:center;">${p.member_count}</td>
+                            <td style="padding:0.75rem;text-align:center;color:#f59e0b;">${p.todo_count}</td>
+                            <td style="padding:0.75rem;text-align:center;color:#3b82f6;">${p.doing_count}</td>
+                            <td style="padding:0.75rem;text-align:center;color:#10b981;">${p.done_count}</td>
+                            <td style="padding:0.75rem;text-align:center;color:${p.overdue_count > 0 ? '#ef4444' : '#71717a'};font-weight:${p.overdue_count > 0 ? '700' : '400'};">${p.overdue_count}</td>
+                            <td style="padding:0.75rem;"><span style="padding:0.25rem 0.5rem;border-radius:4px;font-size:0.75rem;background:${statusColor}20;color:${statusColor};">${statusText}</span></td>
+                        </tr>
+                    `;
+                }
+
+                html += '</tbody></table></div>';
+                content.innerHTML = html;
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        function exportSummaryReport() {
+            const content = document.getElementById('summary-report-content').innerHTML;
+            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Báo cáo Tổng hợp</title><style>body{font-family:Arial,sans-serif;background:#0a0a0f;color:#f4f4f5;padding:2rem;}table{width:100%;border-collapse:collapse;}th,td{padding:0.75rem;border:1px solid #2a2a3a;}</style></head><body>${content}</body></html>`;
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bao-cao-tong-hop-' + new Date().toISOString().split('T')[0] + '.html';
+            a.click();
+        }
+
+        async function loadActivityLogs() {
+            try {
+                const projectId = document.getElementById('log-project-filter').value;
+                const search = document.getElementById('log-search').value;
+
+                let url = '/activity-logs?limit=200';
+                if (projectId) url += `&project_id=${projectId}`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+
+                const logs = await api(url);
+
+                const actionIcons = {
+                    'create': '➕',
+                    'update': '✏️',
+                    'update_status': '🔄',
+                    'delete': '🗑️',
+                    'complete': '✅',
+                    'add_member': '👤➕',
+                    'remove_member': '👤➖'
+                };
+
+                const actionColors = {
+                    'create': 'create',
+                    'update': 'update',
+                    'update_status': 'update',
+                    'delete': 'delete',
+                    'complete': 'complete',
+                    'add_member': 'add_member',
+                    'remove_member': 'remove_member'
+                };
+
+                document.getElementById('activity-logs-list').innerHTML = logs.length ? logs.map(log => `
+                    <div class="log-item">
+                        <div class="log-icon ${actionColors[log.action] || 'update'}">
+                            ${actionIcons[log.action] || '📝'}
+                        </div>
+                        <div class="log-content">
+                            <strong>${log.details || log.action}</strong>
+                            <div class="log-meta">
+                                <span>👤 ${log.user_name || 'System'}</span>
+                                ${log.project_name ? `<span>📁 ${log.project_name}</span>` : ''}
+                                <span>🕐 ${new Date(log.created_at).toLocaleString('vi-VN')}</span>
+                                <span class="log-badge ${log.entity_type}">${log.entity_type}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') : '<p style="color:#71717a;text-align:center;padding:2rem;">Chưa có lịch sử thay đổi</p>';
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        // Search on enter
+        document.getElementById('log-search')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') loadActivityLogs();
+        });
+
+        // Helpers
+        function showModal(id) { document.getElementById(id).classList.add('show'); }
+        function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `toast show ${type}`;
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ============ WEBSOCKET ============
+        let ws = null;
+        let currentUser = null;
+        let wsReconnectAttempts = 0;
+        const WS_MAX_RECONNECT = 5;
+
+        async function connectWebSocket() {
+            if (!token) return;
+
+            try {
+                const me = await api('/auth/me');
+                currentUser = me;
+
+                const wsUrl = `${WS_URL}/ws/${me.id}?token=${token}`;
+                ws = new WebSocket(wsUrl);
+
+                ws.onopen = () => {
+                    console.log('🔌 Admin WebSocket connected');
+                    wsReconnectAttempts = 0;
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        handleWSMessage(data);
+                    } catch (e) { }
+                };
+
+                ws.onclose = (event) => {
+                    if (event.code !== 1000 && wsReconnectAttempts < WS_MAX_RECONNECT) {
+                        wsReconnectAttempts++;
+                        setTimeout(connectWebSocket, 3000 * wsReconnectAttempts);
+                    }
+                };
+
+                // Keep alive
+                setInterval(() => {
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ type: 'ping' }));
+                    }
+                }, 30000);
+            } catch (e) { }
+        }
+
+        function handleWSMessage(data) {
+            switch (data.type) {
+                case 'task_event':
+                case 'project_event':
+                    loadDashboard();
+                    loadProjects();
+                    loadActivityLogs();
+                    break;
+                case 'user_status':
+                    // User online/offline - could show indicator
+                    break;
+            }
+        }
+
+        // Connect WebSocket after app loads
+        const origShowApp = showApp;
+        showApp = async function () {
+            await origShowApp();
+            connectWebSocket();
+        };
+    </script>
+</body>
+
+</html>

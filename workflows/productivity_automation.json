@@ -1,0 +1,586 @@
+{
+  "name": "🚀 Productivity Automation v3 - Deadline Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "trigger-daily",
+      "name": "⏰ 8h sáng hàng ngày",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "trigger-hourly",
+      "name": "⏰ Mỗi 1 giờ (deadline check)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "trigger-overdue-critical",
+      "name": "⏰ Mỗi 2 giờ (quá hạn 12h+)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "trigger-just-expired",
+      "name": "⏰ Mỗi 1 giờ (vừa hết hạn)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/n8n/reports/daily",
+        "options": {}
+      },
+      "id": "get-daily-report",
+      "name": "📊 Lấy báo cáo ngày",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/n8n/tasks/deadline-soon",
+        "options": {}
+      },
+      "id": "get-deadline-soon",
+      "name": "🔔 Tasks sắp đến hạn 4h",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/n8n/tasks/overdue-critical",
+        "options": {}
+      },
+      "id": "get-overdue-critical",
+      "name": "🚨 Tasks quá hạn 12h+",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/n8n/tasks/just-expired",
+        "options": {}
+      },
+      "id": "get-just-expired",
+      "name": "⚠️ Tasks vừa hết hạn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:8000/email/settings",
+        "options": {}
+      },
+      "id": "get-email-settings",
+      "name": "📧 Lấy Email Settings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $input.first().json;\nconst date = report.date;\nconst projects = report.projects || [];\nconst completedToday = report.completed_today || [];\nconst createdToday = report.created_today || [];\n\nlet html = `<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><style>\nbody{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;padding:20px;margin:0;}\n.container{max-width:700px;margin:0 auto;}\n.header{background:linear-gradient(135deg,#6366f1,#a855f7);color:white;padding:30px;border-radius:12px 12px 0 0;text-align:center;}\n.header h1{margin:0;font-size:24px;}\n.header p{margin:10px 0 0;opacity:0.9;}\n.card{background:white;border-radius:0 0 12px 12px;padding:25px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}\n.stats{display:flex;gap:15px;margin:20px 0;}\n.stat{flex:1;background:#f9fafb;padding:15px;border-radius:8px;text-align:center;}\n.stat-num{font-size:28px;font-weight:bold;color:#6366f1;}\n.stat-label{font-size:12px;color:#6b7280;margin-top:5px;}\nh2{color:#1f2937;border-bottom:2px solid #e5e7eb;padding-bottom:10px;margin-top:25px;}\ntable{width:100%;border-collapse:collapse;margin-top:15px;}\nth,td{padding:12px;text-align:left;border-bottom:1px solid #e5e7eb;}\nth{background:#f9fafb;font-weight:600;color:#374151;}\n.overdue{color:#dc2626;font-weight:bold;}\n.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;}\n.tag-todo{background:#fef3c7;color:#92400e;}\n.tag-doing{background:#dbeafe;color:#1e40af;}\n.tag-done{background:#d1fae5;color:#065f46;}\n.footer{text-align:center;margin-top:20px;padding:15px;color:#9ca3af;font-size:12px;}\n</style></head><body>\n<div class=\"container\">\n<div class=\"header\">\n<h1>📊 Báo cáo Ngày ${date}</h1>\n<p>${projects.length} projects đang hoạt động</p>\n</div>\n<div class=\"card\">`;\n\nlet totalTodo = 0, totalDoing = 0, totalDone = 0, totalOverdue = 0;\nfor (const p of projects) {\n  totalTodo += p.todo_count || 0;\n  totalDoing += p.doing_count || 0;\n  totalDone += p.done_count || 0;\n  totalOverdue += p.overdue_count || 0;\n}\nhtml += `<div class=\"stats\">\n<div class=\"stat\"><div class=\"stat-num\">${totalTodo}</div><div class=\"stat-label\">Cần làm</div></div>\n<div class=\"stat\"><div class=\"stat-num\">${totalDoing}</div><div class=\"stat-label\">Đang làm</div></div>\n<div class=\"stat\"><div class=\"stat-num\">${totalDone}</div><div class=\"stat-label\">Hoàn thành</div></div>\n<div class=\"stat\"><div class=\"stat-num\" style=\"color:${totalOverdue > 0 ? '#dc2626' : '#6366f1'}\">${totalOverdue}</div><div class=\"stat-label\">Quá hạn</div></div>\n</div>`;\n\nhtml += '<h2>📁 Tổng quan Projects</h2><table><tr><th>Project</th><th>Leader</th><th>Todo</th><th>Doing</th><th>Done</th><th>Quá hạn</th></tr>';\nfor (const p of projects) {\n  html += `<tr><td><strong>${p.name}</strong></td><td>${p.leader_name || '-'}</td><td><span class=\"tag tag-todo\">${p.todo_count}</span></td><td><span class=\"tag tag-doing\">${p.doing_count}</span></td><td><span class=\"tag tag-done\">${p.done_count}</span></td><td class=\"${p.overdue_count > 0 ? 'overdue' : ''}\">${p.overdue_count}</td></tr>`;\n}\nhtml += '</table>';\n\nif (completedToday.length > 0) {\n  html += `<h2>✅ Hoàn thành hôm nay (${completedToday.length})</h2><ul style=\"padding-left:20px;\">`;\n  for (const t of completedToday) html += `<li style=\"margin:8px 0;\"><strong>${t.title}</strong> <span style=\"color:#6b7280;\">- ${t.project_name}</span></li>`;\n  html += '</ul>';\n}\n\nif (createdToday.length > 0) {\n  html += `<h2>🆕 Tasks mới (${createdToday.length})</h2><ul style=\"padding-left:20px;\">`;\n  for (const t of createdToday) html += `<li style=\"margin:8px 0;\"><strong>${t.title}</strong> <span style=\"color:#6b7280;\">- ${t.project_name}</span></li>`;\n  html += '</ul>';\n}\n\nhtml += '</div><div class=\"footer\">Email tự động từ n8n Productivity App</div></div></body></html>';\n\nreturn [{ json: { type: 'daily_report', subject: `📊 Báo cáo ngày ${date} - ${projects.length} projects`, html, date, summary: report.summary } }];"
+      },
+      "id": "format-daily",
+      "name": "📝 Format báo cáo đẹp",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-deadline",
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-deadline",
+      "name": "Có deadline sắp đến?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        500,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-overdue",
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-just-expired",
+      "name": "Có tasks vừa hết hạn?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        500,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tasks = $input.first().json;\nconst byAssignee = {};\n\nfor (const t of tasks) {\n  const id = t.assignee_id;\n  if (!id) continue;\n  if (!byAssignee[id]) byAssignee[id] = { id, name: t.assignee_name, email: t.assignee_email, tasks: [] };\n  byAssignee[id].tasks.push(t);\n}\n\nlet notifications = [];\nfor (const id in byAssignee) {\n  const data = byAssignee[id];\n  const taskList = data.tasks.map(t => {\n    const deadline = new Date(t.deadline);\n    const now = new Date();\n    const hoursLeft = Math.max(0, Math.round((deadline - now) / (1000 * 60 * 60)));\n    return `• ${t.title} (${t.project_name}) - còn ${hoursLeft}h`;\n  }).join('\\n');\n  \n  notifications.push({\n    user_id: parseInt(id),\n    type: 'deadline_warning',\n    title: `⏰ ${data.tasks.length} task sắp đến hạn!`,\n    message: `Bạn có ${data.tasks.length} task sắp đến hạn trong 4 giờ tới:\\n\\n${taskList}`,\n    send_email: false  // Chỉ in-app notification\n  });\n}\n\nreturn notifications.map(n => ({ json: n }));"
+      },
+      "id": "format-deadline",
+      "name": "📝 Tạo notification in-app",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tasks = $input.first().json;\nconst byAssignee = {};\n\nfor (const t of tasks) {\n  const id = t.assignee_id;\n  if (!id) continue;\n  if (!byAssignee[id]) byAssignee[id] = { \n    id, \n    name: t.assignee_name, \n    email: t.assignee_email,\n    leader_name: t.leader_name,\n    leader_email: t.leader_email,\n    tasks: [] \n  };\n  byAssignee[id].tasks.push(t);\n}\n\nlet notifications = [];\nfor (const id in byAssignee) {\n  const data = byAssignee[id];\n  const taskList = data.tasks.map(t => {\n    const hoursOverdue = Math.round(t.hours_overdue || 0);\n    return `• ${t.title} (${t.project_name}) - quá hạn ${hoursOverdue}h`;\n  }).join('\\n');\n  \n  // Email cho assignee\n  notifications.push({\n    user_id: parseInt(id),\n    type: 'overdue_alert',\n    title: `🚨 KHẨN: ${data.tasks.length} task ĐÃ HẾT HẠN!`,\n    message: `Xin chào ${data.name},\\n\\nBạn có ${data.tasks.length} task ĐÃ HẾT HẠN cần xử lý gấp:\\n\\n${taskList}\\n\\nVui lòng cập nhật trạng thái ngay!`,\n    send_email: true  // Gửi email ngay\n  });\n}\n\nreturn notifications.map(n => ({ json: n }));"
+      },
+      "id": "format-just-expired",
+      "name": "📝 Tạo email hết hạn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        1150
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tasks = $('🚨 Tasks quá hạn 12h+').first().json;\nconst settings = $('📧 Lấy Email Settings').first().json;\n\nif (!tasks || tasks.length === 0) {\n  return [];\n}\n\nconst adminEmail = settings.overdue_report_email;\nif (!adminEmail) {\n  return [];  // Không có email admin thì bỏ qua\n}\n\n// Tạo báo cáo HTML\nlet html = `<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><style>\nbody{font-family:'Segoe UI',Arial;background:#f0f2f5;padding:20px;}\n.container{max-width:700px;margin:0 auto;}\n.header{background:linear-gradient(135deg,#dc2626,#ef4444);color:white;padding:25px;border-radius:12px 12px 0 0;text-align:center;}\n.header h1{margin:0;font-size:22px;}\n.card{background:white;border-radius:0 0 12px 12px;padding:20px;}\ntable{width:100%;border-collapse:collapse;}\nth,td{padding:10px;text-align:left;border-bottom:1px solid #e5e7eb;}\nth{background:#fef2f2;color:#dc2626;}\n.critical{color:#dc2626;font-weight:bold;}\n.footer{text-align:center;margin-top:15px;padding:10px;color:#9ca3af;font-size:12px;}\n</style></head><body>\n<div class=\"container\">\n<div class=\"header\">\n<h1>🚨 BÁO CÁO TASKS QUÁ HẠN TRÊN 12 GIỜ</h1>\n<p>Có ${tasks.length} tasks cần xử lý khẩn cấp!</p>\n</div>\n<div class=\"card\">\n<table>\n<tr><th>Task</th><th>Project</th><th>Assignee</th><th>Leader</th><th>Quá hạn</th></tr>`;\n\nfor (const t of tasks) {\n  const hours = Math.round(t.hours_overdue || 0);\n  html += `<tr>\n    <td><strong>${t.title}</strong></td>\n    <td>${t.project_name}</td>\n    <td>${t.assignee_name || 'Chưa giao'}</td>\n    <td>${t.leader_name || '-'}</td>\n    <td class=\"critical\">${hours}h</td>\n  </tr>`;\n}\n\nhtml += `</table>\n</div>\n<div class=\"footer\">\nBáo cáo tự động từ n8n Productivity App<br>\n${new Date().toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'})}\n</div>\n</div></body></html>`;\n\nreturn [{\n  json: {\n    to: adminEmail,\n    subject: `🚨 [KHẨN] ${tasks.length} tasks quá hạn trên 12 giờ - ${new Date().toLocaleDateString('vi-VN')}`,\n    html: html\n  }\n}];"
+      },
+      "id": "format-critical-report",
+      "name": "📝 Báo cáo 12h+ cho Admin",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        800
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "no-deadline",
+      "name": "✅ Không có deadline gần",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        750,
+        500
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "no-just-expired",
+      "name": "✅ Không có task vừa hết hạn",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        750,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/n8n/send-notification-and-email",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-notif",
+      "name": "📤 Gửi notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/n8n/send-notification-and-email",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-expired-email",
+      "name": "📤 Gửi email hết hạn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        1150
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/email/send-report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-email-report",
+      "name": "📧 Gửi Email báo cáo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/email/send-report",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-admin-report",
+      "name": "📧 Gửi báo cáo Admin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/n8n/webhook/notify",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({action: 'daily_report_sent', date: $json.date, summary: $json.summary}) }}",
+        "options": {}
+      },
+      "id": "log-report",
+      "name": "📋 Log kết quả",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "⏰ 8h sáng hàng ngày": {
+      "main": [
+        [
+          {
+            "node": "📊 Lấy báo cáo ngày",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏰ Mỗi 1 giờ (deadline check)": {
+      "main": [
+        [
+          {
+            "node": "🔔 Tasks sắp đến hạn 4h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏰ Mỗi 2 giờ (quá hạn 12h+)": {
+      "main": [
+        [
+          {
+            "node": "🚨 Tasks quá hạn 12h+",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏰ Mỗi 1 giờ (vừa hết hạn)": {
+      "main": [
+        [
+          {
+            "node": "⚠️ Tasks vừa hết hạn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Lấy báo cáo ngày": {
+      "main": [
+        [
+          {
+            "node": "📝 Format báo cáo đẹp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔔 Tasks sắp đến hạn 4h": {
+      "main": [
+        [
+          {
+            "node": "Có deadline sắp đến?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🚨 Tasks quá hạn 12h+": {
+      "main": [
+        [
+          {
+            "node": "📧 Lấy Email Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Lấy Email Settings": {
+      "main": [
+        [
+          {
+            "node": "📝 Báo cáo 12h+ cho Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚠️ Tasks vừa hết hạn": {
+      "main": [
+        [
+          {
+            "node": "Có tasks vừa hết hạn?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Format báo cáo đẹp": {
+      "main": [
+        [
+          {
+            "node": "📧 Gửi Email báo cáo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Gửi Email báo cáo": {
+      "main": [
+        [
+          {
+            "node": "📋 Log kết quả",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có deadline sắp đến?": {
+      "main": [
+        [
+          {
+            "node": "📝 Tạo notification in-app",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "✅ Không có deadline gần",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Có tasks vừa hết hạn?": {
+      "main": [
+        [
+          {
+            "node": "📝 Tạo email hết hạn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "✅ Không có task vừa hết hạn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Tạo notification in-app": {
+      "main": [
+        [
+          {
+            "node": "📤 Gửi notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Tạo email hết hạn": {
+      "main": [
+        [
+          {
+            "node": "📤 Gửi email hết hạn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Báo cáo 12h+ cho Admin": {
+      "main": [
+        [
+          {
+            "node": "📧 Gửi báo cáo Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "saveExecutionProgress": true
+  }
+}

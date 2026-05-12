@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-productivity
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Ho_Chi_Minh
+      - TZ=Asia/Ho_Chi_Minh
+      # Allow access to host network (for calling Backend API)
+      - N8N_EDITOR_BASE_URL=http://localhost:5678
+    volumes:
+      - ./data/n8n:/home/node/.n8n
+      - ./workflows:/home/node/workflows
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - productivity-network
+
+networks:
+  productivity-network:
+    driver: bridge
+
+
